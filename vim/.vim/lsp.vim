@@ -3,6 +3,15 @@ autocmd User LspSetup call LspOptionsSet(lspOpts)
 
 let lspServers = []
 
+if executable('expert')
+    call add(lspServers, #{
+                \   name: 'expert',
+                \   filetype: ['elixir'],
+                \   path: 'expert',
+                \   args: ['--stdio']
+                \ })
+endif
+
 if executable('rust-analyzer')
     call add(lspServers, #{
                 \   name: 'rust-analyzer',

@@ -21,6 +21,10 @@ call s:ensure('ayu-theme/ayu-vim')
 call s:ensure('junegunn/fzf')
 call s:ensure('junegunn/fzf.vim')
 
+if executable('elixir')
+    call s:ensure('elixir-editors/vim-elixir')
+endif
+
 if v:version >= 900
     call s:ensure('yegappan/lsp')
 endif

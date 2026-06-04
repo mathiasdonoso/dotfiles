@@ -17,6 +17,42 @@ set scrolloff=10
 set splitright
 set laststatus=2
 set noshowmode
+
+function! LspProgressStatus() abort
+  let progress = get(g:, 'LspProgress', {})
+  if empty(progress)
+    return ''
+  endif
+  for info in values(progress)
+    let label = !empty(get(info, 'title', '')) ? info.title : get(info, 'message', '')
+    let text  = get(info, 'serverName', 'lsp')
+    if !empty(label)
+      let text .= ': ' . label
+    endif
+    if get(info, 'percentage', -1) >= 0
+      let text .= ' ' . info.percentage . '%'
+    endif
+    return text
+  endfor
+  return ''
+endfunction
+
+function! StatuslineRight() abort
+  let parts = []
+  let lsp = LspProgressStatus()
+  if !empty(lsp)
+    call add(parts, lsp)
+  endif
+  if exists('*FugitiveHead') && !empty(FugitiveHead())
+    call add(parts, FugitiveHead())
+  endif
+  return join(parts, '  ')
+endfunction
+
+set statusline=\ %f\ %m%r%h%w
+set statusline+=%=
+set statusline+=%{StatuslineRight()}
+set statusline+=\ %l,%c\ %P
 set wildmenu
 set showmatch
 

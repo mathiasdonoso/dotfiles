@@ -98,3 +98,6 @@ autocmd User LspSetup call LspOptionsSet(#{
             \ })
 
 highlight LspSigActiveParameter ctermfg=Yellow guifg=Yellow gui=bold
+
+" Refresh the statusline when progress notifications arrive
+autocmd User LspProgressUpdate redrawstatus

@@ -3,6 +3,22 @@ autocmd User LspSetup call LspOptionsSet(lspOpts)
 
 let lspServers = []
 
+" I want to see the compiler's full rendered message (with `help:`/`note:`)
+function! s:RustProcessDiags(diags) abort
+    for diag in a:diags
+        let data = get(diag, 'data', {})
+        let rendered = type(data) == v:t_dict ? get(data, 'rendered', '') : ''
+        if !empty(rendered)
+            let diag.message = substitute(rendered, '\n\+$', '', '')
+        elseif !empty(get(diag, 'relatedInformation', []))
+            for ri in diag.relatedInformation
+                let diag.message .= "\n" . get(ri, 'message', '')
+            endfor
+        endif
+    endfor
+    return a:diags
+endfunction
+
 if executable('expert')
     call add(lspServers, #{
                 \   name: 'expert',
@@ -17,7 +33,8 @@ if executable('rust-analyzer')
                 \   name: 'rust-analyzer',
                 \   filetype: ['rust'],
                 \   path: 'rust-analyzer',
-                \   args: []
+                \   args: [],
+                \   processDiagHandler: function('s:RustProcessDiags')
                 \ })
 endif
 

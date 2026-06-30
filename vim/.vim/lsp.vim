@@ -3,21 +3,7 @@ autocmd User LspSetup call LspOptionsSet(lspOpts)
 
 let lspServers = []
 
-" I want to see the compiler's full rendered message (with `help:`/`note:`)
-function! s:RustProcessDiags(diags) abort
-    for diag in a:diags
-        let data = get(diag, 'data', {})
-        let rendered = type(data) == v:t_dict ? get(data, 'rendered', '') : ''
-        if !empty(rendered)
-            let diag.message = substitute(rendered, '\n\+$', '', '')
-        elseif !empty(get(diag, 'relatedInformation', []))
-            for ri in diag.relatedInformation
-                let diag.message .= "\n" . get(ri, 'message', '')
-            endfor
-        endif
-    endfor
-    return a:diags
-endfunction
+source ~/.vim/lsp/rust.vim
 
 if executable('expert')
     call add(lspServers, #{
@@ -25,16 +11,6 @@ if executable('expert')
                 \   filetype: ['elixir'],
                 \   path: 'expert',
                 \   args: ['--stdio']
-                \ })
-endif
-
-if executable('rust-analyzer')
-    call add(lspServers, #{
-                \   name: 'rust-analyzer',
-                \   filetype: ['rust'],
-                \   path: 'rust-analyzer',
-                \   args: [],
-                \   processDiagHandler: function('s:RustProcessDiags')
                 \ })
 endif
 
@@ -101,9 +77,9 @@ autocmd User LspSetup call LspAddServer(lspServers)
 nnoremap gd :LspGotoDefinition<CR>
 nnoremap gr :LspShowReferences<CR>
 nnoremap K  :LspHover<CR>
-nnoremap gl :LspDiag current<CR>
-nnoremap <leader>nd :LspDiag next \| LspDiag current<CR>
-nnoremap <leader>pd :LspDiag prev \| LspDiag current<CR>
+nnoremap gl :LspDiagCurrent<CR>
+nnoremap <leader>nd :LspDiag next \| LspDiagCurrent<CR>
+nnoremap <leader>pd :LspDiag prev \| LspDiagCurrent<CR>
 nnoremap <leader>ca :LspCodeAction<CR>
 inoremap <silent> <C-Space> <C-x><C-o>
 

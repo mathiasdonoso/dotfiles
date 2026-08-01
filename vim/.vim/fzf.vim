@@ -23,5 +23,3 @@ if executable('fzf')
     command! -bang -nargs=* Rg call LiveGrep(<q-args>, <bang>0)
     nnoremap <leader>fw :Rg<CR>
 endif
-
-command! W w

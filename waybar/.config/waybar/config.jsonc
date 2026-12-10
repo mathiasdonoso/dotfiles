@@ -1,0 +1,89 @@
+// -*- mode: jsonc -*-
+// Read `man 5 waybar` for a complete reference.
+// Modules mirror the old i3status config: volume, memory, battery,
+// cpu temperature, load and clock.
+{
+    "position": "bottom",
+    "height": 24,
+    "spacing": 0,
+
+    "modules-left": ["sway/workspaces", "sway/mode"],
+    "modules-center": [],
+    "modules-right": [
+        "pulseaudio",
+        "memory",
+        "battery",
+        "temperature",
+        "cpu",
+        "sway/language",
+        "clock",
+        "tray"
+    ],
+
+    "sway/workspaces": {
+        "disable-scroll": true
+    },
+
+    "sway/mode": {
+        "format": "{}"
+    },
+
+    "pulseaudio": {
+        "format": " {volume}%",
+        "format-muted": " muted ({volume}%)",
+        "on-click": "pavucontrol",
+        "on-click-right": "pactl set-sink-mute @DEFAULT_SINK@ toggle"
+    },
+
+    "memory": {
+        "interval": 5,
+        "format": " {used:0.1f}/{total:0.1f}G",
+        "tooltip-format": "RAM {used:0.1f}G / {total:0.1f}G\nSwap {swapUsed:0.1f}G / {swapTotal:0.1f}G"
+    },
+
+    "battery": {
+        "bat": "BAT0",
+        "interval": 30,
+        "states": {
+            "warning": 25,
+            "critical": 10
+        },
+        "format": "{icon} {capacity}% {time}",
+        "format-full": "{icon} {capacity}%",
+        "format-charging": " {capacity}% {time}",
+        "format-plugged": " {capacity}%",
+        "format-time": "{H}:{m:02}",
+        "format-icons": ["", "", "", "", ""]
+    },
+
+    // AMD Ryzen: k10temp (Tctl). The hwmonN index changes between boots,
+    // so point to the parent directory instead of /sys/class/hwmon/hwmonN.
+    "temperature": {
+        "hwmon-path-abs": "/sys/devices/pci0000:00/0000:00:18.3/hwmon",
+        "input-filename": "temp1_input",
+        "critical-threshold": 85,
+        "interval": 5,
+        "format": " {temperatureC}°C"
+    },
+
+    "cpu": {
+        "interval": 5,
+        "format": " {usage}%",
+        "tooltip-format": "load: {load}"
+    },
+
+    "sway/language": {
+        "format": " {short}",
+        "on-click": "swaymsg input type:keyboard xkb_switch_layout next"
+    },
+
+    "clock": {
+        "interval": 1,
+        "format": "{:%Y-%m-%d %H:%M:%S}",
+        "tooltip-format": "<tt>{calendar}</tt>"
+    },
+
+    "tray": {
+        "spacing": 8
+    }
+}
